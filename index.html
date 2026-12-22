@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Masak 1–30 Hari — Budget Bisa Atur</title>
+<style>
+  :root {
+    --bg: #F7F4EE;
+    --card: #FFFFFF;
+    --ink: #26241F;
+    --muted: #6D675C;
+    --brand: #C96A45;
+    --brand-dark: #A85233;
+    --green: #2E6B5B;
+    --green-light: #E3EFE9;
+    --gold: #DFA53F;
+    --gold-light: #FAEDD6;
+    --line: #E7DDCF;
+    --soft: #F3EDE3;
+    --shadow: 0 12px 28px rgba(55, 43, 30, 0.09);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", "Helvetica Neue", Arial, system-ui, sans-serif;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 26px 18px 56px; }
+  .hero {
+    background: linear-gradient(135deg, #2E6B5B 0%, #1E4B41 100%);
+    color: #fff;
+    border-radius: 22px;
+    padding: 28px 26px 24px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    width: 380px;
+    height: 380px;
+    right: -130px;
+    top: -170px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+  }
+  .hero-top { display: flex; flex-wrap: wrap; gap: 8px; position: relative; z-index: 1; }
+  .pill {
+    display: inline-block;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.22);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 800;
+  }
+  .hero h1 {
+    margin: 14px 0 8px;
+    font-size: clamp(29px, 4vw, 44px);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    position: relative;
+    z-index: 1;
+  }
+  .hero p {
+    margin: 0 0 14px;
+    max-width: 820px;
+    color: #E7EFE9;
+    font-size: 15.5px;
+    position: relative;
+    z-index: 1;
+  }
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    font-size: 12.5px;
+    color: #D5E3DA;
+    position: relative;
+    z-index: 1;
+  }
+  .hero-meta span { display: inline-flex; align-items: center; gap: 6px; }
+  .hero-meta span::before { content: "•"; color: var(--gold); font-weight: 900; }
+
+  .controls {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 20px;
+    margin: 18px 0 16px;
+    box-shadow: var(--shadow);
+  }
+  .controls-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+  .budget-box { min-width: 280px; flex: 1 1 320px; }
+  .days-box { flex: 0 0 200px; min-width: 200px; }
+  .budget-box label {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .budget-box output {
+    color: var(--brand-dark);
+    font-size: 16px;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--brand);
+  }
+  .budget-scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .auto-meal {
+    background: var(--green-light);
+    color: var(--green);
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 13px;
+    max-width: 320px;
+  }
+  .auto-meal strong { display: block; font-size: 15px; }
+  .selections { margin-top: 18px; }
+  .selections h3 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .chip {
+    border: 1px solid var(--line);
+    background: #FFFDFA;
+    border-radius: 999px;
+    padding: 8px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    user-select: none;
+    transition: 0.15s ease;
+  }
+  .chip:hover { border-color: var(--brand); }
+  .chip.active {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+    font-weight: 700;
+  }
+  .chip.gold.active { background: var(--gold); border-color: var(--gold); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  button.primary, button.secondary {
+    border-radius: 12px;
+    padding: 11px 16px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    border: 1px solid transparent;
+  }
+  button.primary { background: var(--brand); color: #fff; }
+  button.primary:hover { background: var(--brand-dark); }
+  button.secondary { background: #fff; color: var(--ink); border-color: var(--line); }
+  button.secondary:hover { border-color: var(--brand); color: var(--brand-dark); }
+
+  .warning {
+    display: none;
+    background: #FBEBE4;
+    color: #8F3B2B;
+    border: 1px solid #EAC6B8;
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin: 14px 0 0;
+    font-size: 14px;
+  }
+  .warning.show { display: block; }
+
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0 0 20px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 15px 16px;
+  }
+  .kpi .label {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    font-weight: 800;
+  }
+  .kpi strong {
+    display: block;
+    font-size: clamp(19px, 2.1vw, 25px);
+    line-height: 1.15;
+    margin: 3px 0 2px;
+    letter-spacing: -0.02em;
+  }
+  .kpi .sub { font-size: 12px; color: var(--muted); }
+  .kpi.highlight { border-color: #E6C3AC; background: linear-gradient(180deg, #FFF9F4, #fff); }
+  .kpi.highlight strong { color: var(--brand-dark); }
+
+  h2 {
+    margin: 0 0 4px;
+    font-size: clamp(22px, 2.6vw, 28px);
+    letter-spacing: -0.02em;
+  }
+  .section-sub { margin: 0 0 16px; color: var(--muted); font-size: 14.5px; }
+
+  .days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .day {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: 0 6px 18px rgba(55, 43, 30, 0.05);
+  }
+  .day-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .day-title { display: flex; align-items: center; gap: 8px; }
+  .day-num {
+    background: var(--green);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    padding: 6px 9px;
+    border-radius: 999px;
+  }
+  .day-title h3 { margin: 0; font-size: 17px; }
+  .day-note { font-size: 11.5px; color: var(--muted); }
+  .meals { display: grid; gap: 10px; }
+  .meal {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 13px 14px;
+    background: #FFFDFA;
+  }
+  .meal-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  .meal-label {
+    font-size: 10.5px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--brand-dark);
+  }
+  .meal-cost { font-size: 12.5px; font-weight: 900; color: var(--green); white-space: nowrap; }
+  .meal h4 { margin: 5px 0 3px; font-size: 15.5px; line-height: 1.25; }
+  .meal p { margin: 0; font-size: 12.5px; color: var(--muted); }
+  .meal-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 9px;
+  }
+  .tag {
+    font-size: 10.5px;
+    font-weight: 800;
+    background: var(--green-light);
+    color: var(--green);
+    padding: 4px 8px;
+    border-radius: 999px;
+  }
+  .tag.gold { background: var(--gold-light); color: #8A5A12; }
+  .recipe-btn {
+    margin-top: 10px;
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    color: var(--brand-dark);
+  }
+  .recipe-btn:hover { border-color: var(--brand); background: #FBEBE4; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(55, 43, 30, 0.05);
+  }
+  thead th {
+    background: var(--green);
+    color: #fff;
+    text-align: left;
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 13px 14px;
+  }
+  tbody td {
+    padding: 11px 14px;
+    border-top: 1px solid var(--line);
+    font-size: 13.5px;
+    vertical-align: top;
+  }
+  tbody tr:nth-child(even) { background: #FFFDFA; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  .cat {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 900;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: var(--green-light);
+    color: var(--green);
+    white-space: nowrap;
+  }
+  .cat.gold { background: var(--gold-light); color: #8A5A12; }
+  .total-row td {
+    font-weight: 900;
+    background: #F7EFE6;
+    border-top: 2px solid var(--line);
+    font-size: 14.5px;
+  }
+  .table-note { font-size: 12.5px; color: var(--muted); margin: 10px 0 0; }
+
+  details.recipe {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    margin: 0 0 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(55, 43, 30, 0.04);
+  }
+  details.recipe summary {
+    cursor: pointer;
+    list-style: none;
+    padding: 15px 17px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    align-items: center;
+    justify-content: space-between;
+    background: #FFFDFA;
+  }
+  details.recipe summary::-webkit-details-marker { display: none; }
+  details.recipe summary:hover { background: #FBF2E9; }
+  .recipe-title { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: baseline; }
+  .recipe-title h3 { margin: 0; font-size: 17px; }
+  .recipe-badge {
+    font-size: 10.5px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--brand-dark);
+    background: #FBEBE4;
+    padding: 5px 9px;
+    border-radius: 999px;
+  }
+  .recipe-meta { font-size: 12px; color: var(--muted); }
+  .recipe-meta strong { color: var(--green); }
+  .chevron { color: var(--brand); font-weight: 900; font-size: 18px; }
+  details.recipe[open] .chevron { transform: rotate(45deg); }
+  .recipe-body { padding: 0 17px 17px; }
+  .recipe-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 18px;
+  }
+  .recipe-body h4 {
+    margin: 0 0 8px;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+  }
+  .recipe-body ul, .recipe-body ol { margin: 0; padding-left: 20px; font-size: 13.5px; }
+  .recipe-body li { margin: 4px 0; }
+  .recipe-tip {
+    margin-top: 12px;
+    background: var(--gold-light);
+    border-left: 4px solid var(--gold);
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+  }
+
+  .tips {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .tip {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 15px 16px;
+  }
+  .tip strong { display: block; margin-bottom: 4px; }
+  .tip span { font-size: 13px; color: var(--muted); }
+  footer {
+    margin-top: 26px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  footer strong { color: var(--ink); }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(25, 22, 18, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 20px;
+    max-width: 760px;
+    width: 100%;
+    max-height: 88vh;
+    overflow: auto;
+    padding: 22px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.25);
+  }
+  .modal h3 { margin: 0 0 4px; font-size: 23px; }
+  .modal p { color: var(--muted); font-size: 14px; }
+  .modal .recipe-grid { margin-top: 14px; }
+  .modal-close {
+    float: right;
+    background: var(--soft);
+    border: 0;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 980px) {
+    .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .days { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 720px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .days { grid-template-columns: 1fr; }
+    .tips { grid-template-columns: 1fr; }
+    .recipe-grid { grid-template-columns: 1fr; }
+    .controls-top { align-items: stretch; }
+    .auto-meal { max-width: none; }
+    table { display: block; overflow-x: auto; white-space: nowrap; }
+    thead th, tbody td { padding: 11px; }
+  }
+  @media (max-width: 460px) {
+    .kpis { grid-template-columns: 1fr; }
+    .wrap { padding: 18px 14px 40px; }
+    .hero { padding: 24px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-top">
+      <span class="pill">Dashboard masak</span>
+      <span class="pill" id="heroDays">30 hari</span>
+      <span class="pill">Protein &amp; sayur bisa dipilih</span>
+    </div>
+    <h1>Masak <span id="heroTitleDays">30</span> Hari, Sesuaikan Budget</h1>
+    <p>Pilih protein dan sayur, atur anggaran Rp100.000–Rp300.000 per bulan, dan atur jumlah hari (1–30). Menu dan belanja otomatis disesuaikan.</p>
+    <div class="hero-meta">
+      <span>1 orang</span>
+      <span id="heroDaysMeta">30 hari</span>
+      <span id="heroMeals">1 makan/hari</span>
+      <span>Resep dasar tersedia</span>
+    </div>
+  </header>
+
+  <section class="controls" aria-label="Pengaturan budget dan pilihan bahan">
+    <div class="controls-top">
+      <div class="budget-box">
+        <label for="budget">Anggaran per bulan <output id="budgetOut">Rp150.000</output></label>
+        <input id="budget" type="range" min="100000" max="300000" step="10000" value="150000">
+        <div class="budget-scale"><span>Rp100.000</span><span>Rp300.000</span></div>
+      </div>
+      <div class="budget-box days-box">
+        <label for="days">Jumlah hari <output id="daysOut">30</output></label>
+        <input id="days" type="range" min="1" max="30" step="1" value="30">
+        <div class="budget-scale"><span>1 hari</span><span>30 hari</span></div>
+      </div>
+      <div class="auto-meal" id="autoMeal">
+        <strong>1 makan/hari</strong>
+        <span id="autoMealNote">Budget Rp150.000 lebih cocok untuk 1 hidangan per hari.</span>
+      </div>
+    </div>
+
+    <div class="selections">
+      <h3>Protein yang dipilih</h3>
+      <div class="chip-row" id="proteinChips"></div>
+      <h3>Sayur yang dipilih</h3>
+      <div class="chip-row" id="vegChips"></div>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="regenerate">Buat ulang menu</button>
+      <button class="secondary" id="printBtn">Cetak / PDF</button>
+    </div>
+
+    <div class="warning" id="warning"></div>
+  </section>
+
+  <section class="kpis" aria-label="Ringkasan anggaran">
+    <div class="kpi highlight">
+      <span class="label">Anggaran</span>
+      <strong id="kpiBudget">Rp150.000</strong>
+      <span class="sub">per <span id="kpiDays">30</span> hari</span>
+    </div>
+    <div class="kpi">
+      <span class="label">Perkiraan belanja</span>
+      <strong id="kpiTotal">Rp0</strong>
+      <span class="sub">protein, sayur, bawang</span>
+    </div>
+    <div class="kpi">
+      <span class="label">Sisa</span>
+      <strong id="kpiSisa">Rp0</strong>
+      <span class="sub">buffer</span>
+    </div>
+    <div class="kpi">
+      <span class="label">Jumlah hidangan</span>
+      <strong id="kpiMeals">0</strong>
+      <span class="sub" id="kpiMealsSub">30 hari</span>
+    </div>
+    <div class="kpi">
+      <span class="label">Rata-rata / hidangan</span>
+      <strong id="kpiAvg">Rp0</strong>
+      <span class="sub">bahan dasar</span>
+    </div>
+  </section>
+
+  <main>
+    <section id="menu">
+      <h2>Jadwal <span id="scheduleTitle">30</span> Hari</h2>
+      <p class="section-sub">Setiap kartu hari menampilkan makanannya. Klik “Resep” untuk panduan dasar; sayur disesuaikan dengan pilihanmu.</p>
+      <div class="days" id="days"></div>
+    </section>
+
+    <section id="belanja" style="margin-top: 30px;">
+      <h2>Daftar Belanja</h2>
+      <p class="section-sub">Kuantitas gabungan untuk <span id="shopDays">30</span> hari. Hanya bahan yang dipakai menu yang ditampilkan. Nasi, minyak, garam, gula, merica, dan kecap dianggap sudah tersedia.</p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Kategori</th>
+            <th scope="col">Bahan</th>
+            <th scope="col">Jumlah</th>
+            <th scope="col" class="num">Perkiraan</th>
+          </tr>
+        </thead>
+        <tbody id="shopBody"></tbody>
+        <tfoot>
+          <tr class="total-row">
+            <td colspan="3">Total perkiraan belanja</td>
+            <td class="num" id="shopTotal">Rp0</td>
+          </tr>
+        </tfoot>
+      </table>
+      <p class="table-note" id="shopNote"></p>
+    </section>
+
+    <section id="resep" style="margin-top: 30px;">
+      <h2>Resep Dasar</h2>
+      <p class="section-sub">Resep untuk protein utama; sayur bisa diganti sesuai pilihan. Buka satu per satu.</p>
+      <div id="recipeList"></div>
+    </section>
+
+    <section id="tips" style="margin-top: 30px;">
+      <h2>Tips</h2>
+      <div class="tips">
+        <div class="tip"><strong>Sesuaikan pilihan</strong><span>Kalau budget rendah, tambah sayur murah (kangkung, taoge, kol) dan protein murah (telur, tahu, tempe).</span></div>
+        <div class="tip"><strong>Dua makan/hari</strong><span>Butuh anggaran minimal sekitar Rp200.000/bulan untuk tetap aman. Di bawah itu, dashboard otomatis memakai 1 makan/hari.</span></div>
+        <div class="tip"><strong>Batch masak</strong><span>Masak 2–3 hari sekaligus, simpan di wadah tertutup, dan panaskan sampai panas.</span></div>
+        <div class="tip"><strong>Bumbu</strong><span>Kecap, minyak, garam, gula, dan merica diasumsikan ada. Beli sesuai kebutuhan rumah.</span></div>
+        <div class="tip"><strong>Variasi</strong><span>Gunakan bumbu berbeda (bawang merah, cabai, kecap) agar rasa tidak monoton.</span></div>
+        <div class="tip"><strong>Kebersihan</strong><span>Pisahkan alat untuk daging/ayam, cuci sayur, dan simpan bahan di tempat sejuk.</span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <strong>Catatan:</strong> semua harga adalah perkiraan dan bisa berbeda menurut pasar, kota, dan ukuran kemasan.
+    Dashboard ini membuat rencana awal, bukan hitungan akurat. Cek stok dapur sebelum membeli, dan sesuaikan porsi dengan kebutuhan.
+  </footer>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-close" id="modalClose" aria-label="Tutup">×</button>
+    <h3 id="modalTitle">Resep</h3>
+    <p id="modalSub"></p>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+const PROTEINS = {
+  ayam: {
+    name: "Ayam", emoji: "🍗", grams: 120, pricePerKg: 35000, cost: 4200,
+    dishes: ["Ayam bakar bawang merah", "Ayam kecap", "Ayam panggang"],
+    steps: [
+      "Tumis bawang merah dan putih sampai harum.",
+      "Masukkan ayam, masak 5–7 menit sampai warna berubah.",
+      "Bumbui dengan kecap/gula dan tambahkan air sedikit. Masak 10–12 menit sampai matang.",
+      "Sajikan dengan sayur pilihan dan nasi."
+    ]
+  },
+  telur: {
+    name: "Telur", emoji: "🥚", eggs: 2, pricePerEgg: 1500, cost: 3000,
+    dishes: ["Telur dadar sayur", "Telur balado", "Telur bumbu kuning"],
+    steps: [
+      "Tumis bawang dan sayur pilihan sampai layu.",
+      "Kocok telur dengan garam/merica, lalu tuang ke sayur atau tumis terpisah.",
+      "Masak dengan api kecil sampai telur matang.",
+      "Sajikan dengan nasi. Untuk balado, tambahkan cabai dan bawang."
+    ]
+  },
+  tahu: {
+    name: "Tahu", emoji: "⬜", grams: 150, pricePerKg: 12000, cost: 1800,
+    dishes: ["Tahu bacem", "Tahu balado", "Tahu tumis"],
+    steps: [
+      "Tumis bawang merah dan putih sampai harum.",
+      "Masukkan tahu, ganti-ganti agar tidak pecah.",
+      "Bumbui dengan kecap/gula atau cabai sesuai resep.",
+      "Masak 5–7 menit. Sajikan dengan sayur pilihan."
+    ]
+  },
+  tempe: {
+    name: "Tempe", emoji: "🟩", grams: 100, pricePerKg: 22000, cost: 2200,
+    dishes: ["Tempe orek", "Tempe bacem", "Tempe tumis"],
+    steps: [
+      "Tumis bawang merah dan putih sampai harum.",
+      "Masukkan tempe, tumis 3–4 menit sampai berwarna lebih gelap.",
+      "Bumbui dengan kecap/gula atau bumbu lain.",
+      "Masak 5 menit. Sajikan dengan sayur pilihan."
+    ]
+  },
+  ikan: {
+    name: "Ikan fillet", emoji: "🐟", grams: 120, pricePerKg: 40000, cost: 4800,
+    dishes: ["Ikan bakar", "Ikan kecap", "Ikan panggang"],
+    steps: [
+      "Bumbui ikan dengan garam, merica, dan bawang.",
+      "Bakar/panggang 10–15 menit sampai matang, atau masak dengan kecap.",
+      "Siakan sayur pilihan (tumis/kuah).",
+      "Sajikan dengan nasi."
+    ]
+  },
+  daging: {
+    name: "Daging", emoji: "🥩", grams: 100, pricePerKg: 80000, cost: 8000,
+    dishes: ["Daging bawang", "Daging semur", "Daging panggang"],
+    steps: [
+      "Tumis bawang merah dan putih sampai harum.",
+      "Masukkan daging, masak 5–8 menit sampai warna berubah.",
+      "Bumbui dan tambahkan air; masak 20–30 menit sampai empuk (semur) atau panggang.",
+      "Sajikan dengan sayur pilihan dan nasi."
+    ]
+  }
+};
+
+const VEGS = {
+  brokoli: { name: "Brokoli", grams: 100, pricePerKg: 25000, cost: 2500 },
+  kangkung: { name: "Kangkung", grams: 100, pricePerKg: 12000, cost: 1200 },
+  kol: { name: "Kol", grams: 150, pricePerKg: 8000, cost: 1200 },
+  bayam: { name: "Bayam", grams: 100, pricePerKg: 15000, cost: 1500 },
+  wortel: { name: "Wortel", grams: 100, pricePerKg: 15000, cost: 1500 },
+  buncis: { name: "Buncis", grams: 100, pricePerKg: 20000, cost: 2000 },
+  taoge: { name: "Taoge", grams: 100, pricePerKg: 10000, cost: 1000 },
+  "labu siam": { name: "Labu siam", grams: 100, pricePerKg: 12000, cost: 1200 },
+  terong: { name: "Terong", grams: 100, pricePerKg: 20000, cost: 2000 },
+  tomat: { name: "Tomat", grams: 100, pricePerKg: 15000, cost: 1500 },
+  mentimun: { name: "Mentimun", grams: 100, pricePerKg: 12000, cost: 1200 },
+  pakcoy: { name: "Pakcoy", grams: 100, pricePerKg: 18000, cost: 1800 },
+  sawi: { name: "Sawi", grams: 100, pricePerKg: 18000, cost: 1800 },
+  kemangi: { name: "Kemangi", grams: 50, pricePerKg: 30000, cost: 1500 },
+  jagung: { name: "Jagung", units: 1, pricePerUnit: 4000, cost: 4000 }
+};
+
+const BAWANG_MERAH_PER_MEAL = 2; // si
+const BAWANG_PUTIH_PER_MEAL = 1; // si
+const BAWANG_MERAH_COST = 90;   // ±5 g x Rp18.000/kg
+const BAWANG_PUTIH_COST = 150;  // ±5 g x Rp30.000/kg
+const BAWANG_COST_PER_MEAL = BAWANG_MERAH_PER_MEAL * BAWANG_MERAH_COST + BAWANG_PUTIH_PER_MEAL * BAWANG_PUTIH_COST;
+
+const state = {
+  budget: 150000,
+  days: 30,
+  proteins: ["ayam", "telur", "tahu", "tempe", "ikan", "daging"],
+  vegs: ["kangkung", "kol", "bayam", "wortel", "taoge", "brokoli", "buncis"],
+  seed: 7
+};
+
+const money = n => "Rp" + Math.round(n).toLocaleString("id-ID");
+const grams = n => n >= 1000 ? (n / 1000).toFixed(n % 1000 === 0 ? 0 : 1).replace(".", ",") + " kg" : n.toLocaleString("id-ID") + " g";
+
+function mulberry32(a) {
+  return function() {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  }
+}
+
+function shuffle(arr, seed) {
+  const rnd = mulberry32(seed);
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function mealCost(p, v) {
+  return p.cost + v.cost + BAWANG_COST_PER_MEAL;
+}
+
+function buildCombos() {
+  const out = [];
+  state.proteins.forEach(pk => {
+    const p = PROTEINS[pk];
+    state.vegs.forEach(vk => {
+      const v = VEGS[vk];
+      out.push({ p, v, cost: mealCost(p, v) });
+    });
+  });
+  return out;
+}
+
+function buildPlan() {
+  const mealsPerDay = state.budget < 200000 ? 1 : 2;
+  const totalMeals = state.days * mealsPerDay;
+  const combos = buildCombos();
+  const cheapest = combos.reduce((min, c) => c.cost < min.cost ? c : min, combos[0]);
+  const minPossible = cheapest.cost * totalMeals;
+
+  if (minPossible > state.budget) {
+    return { ok: false, mealsPerDay, totalMeals, days: [], combos, cheapest, minPossible };
+  }
+
+  const target = state.budget / totalMeals;
+  const rankTarget = target * 1.35;
+  const ranked = combos.slice().sort((a, b) => Math.abs(a.cost - rankTarget) - Math.abs(b.cost - rankTarget));
+  const pool = shuffle(ranked.slice(0, Math.min(14, ranked.length)), state.seed);
+  const slots = [];
+
+  for (let d = 0; d < state.days; d++) {
+    for (let m = 0; m < mealsPerDay; m++) {
+      slots.push({ day: d + 1, meal: m, combo: null });
+    }
+  }
+
+  let idx = 0;
+  slots.forEach((slot, i) => {
+    let c = pool[idx % pool.length];
+    idx++;
+    if (mealsPerDay === 2 && i % 2 === 1 && slots[i - 1].combo) {
+      const prev = slots[i - 1].combo;
+      for (let k = 1; k < pool.length; k++) {
+        const alt = pool[(idx + k) % pool.length];
+        if (alt.p !== prev.p || alt.v !== prev.v) { c = alt; idx = (idx + k) % pool.length; break; }
+      }
+    }
+    slot.combo = c;
+  });
+
+  // Turunkan hidangan termahal kalau total melebihi anggaran.
+  let total = slots.reduce((s, x) => s + x.combo.cost, 0);
+  const order = slots.map((_, i) => i).sort((a, b) => slots[b].combo.cost - slots[a].combo.cost);
+  for (const i of order) {
+    if (total <= state.budget) break;
+    const old = slots[i].combo;
+    if (old === cheapest) continue;
+    total -= old.cost - cheapest.cost;
+    slots[i].combo = cheapest;
+  }
+
+  const days = [];
+  for (let d = 0; d < state.days; d++) {
+    const meals = slots.filter(s => s.day === d + 1).map(s => {
+      const c = s.combo;
+      const style = (d * 3 + s.meal * 2 + (c.p === PROTEINS.telur ? 1 : 0)) % c.p.dishes.length;
+      return {
+        ...c,
+        label: s.meal === 0 ? "Siang" : "Malam",
+        title: c.p.dishes[style] + " + " + (c.v.name === "Jagung" ? "sayur jagung" : "tumis " + c.v.name.toLowerCase()),
+        proteinKey: Object.keys(PROTEINS).find(k => PROTEINS[k] === c.p),
+        vegKey: Object.keys(VEGS).find(k => VEGS[k] === c.v)
+      };
+    });
+    days.push({ day: d + 1, meals });
+  }
+
+  return { ok: true, mealsPerDay, totalMeals, days, combos, cheapest, minPossible, total };
+}
+
+function aggregateShopping(plan) {
+  const rows = [];
+  // Hitung ulang berdasarkan daftar hidangan.
+  const proteinTotals = {};
+  const vegTotals = {};
+  plan.days.flatMap(d => d.meals).forEach(meal => {
+    const pk = meal.proteinKey, vk = meal.vegKey;
+    proteinTotals[pk] = (proteinTotals[pk] || 0) + 1;
+    vegTotals[vk] = (vegTotals[vk] || 0) + 1;
+  });
+
+  const shop = [];
+  Object.keys(proteinTotals).forEach(pk => {
+    const p = PROTEINS[pk];
+    const n = proteinTotals[pk];
+    let qty, cost = 0;
+    if (p.eggs) { qty = n * p.eggs + " butir"; cost = n * p.cost; }
+    else { qty = grams(n * p.grams); cost = n * p.cost; }
+    shop.push({ cat: "Protein", name: p.name + (p.eggs ? "" : ""), qty, cost });
+  });
+  Object.keys(vegTotals).forEach(vk => {
+    const v = VEGS[vk];
+    const n = vegTotals[vk];
+    let qty, cost = 0;
+    if (v.units) { qty = n * v.units + " siung"; cost = n * v.cost; }
+    else { qty = grams(n * v.grams); cost = n * v.cost; }
+    shop.push({ cat: "Sayur", name: v.name, qty, cost });
+  });
+  const mealCount = plan.totalMeals;
+  shop.push({ cat: "Bumbu", name: "Bawang merah", qty: (mealCount * BAWANG_MERAH_PER_MEAL) + " si (±" + Math.round(mealCount * BAWANG_MERAH_PER_MEAL * 5) + " g)", cost: mealCount * BAWANG_MERAH_PER_MEAL * BAWANG_MERAH_COST });
+  shop.push({ cat: "Bumbu", name: "Bawang putih", qty: (mealCount * BAWANG_PUTIH_PER_MEAL) + " si (±" + Math.round(mealCount * BAWANG_PUTIH_PER_MEAL * 5) + " g)", cost: mealCount * BAWANG_PUTIH_PER_MEAL * BAWANG_PUTIH_COST });
+  return shop;
+}
+
+function renderChips() {
+  const pc = document.getElementById("proteinChips");
+  const vc = document.getElementById("vegChips");
+  pc.innerHTML = Object.entries(PROTEINS).map(([k, p]) =>
+    `<button type="button" class="chip ${state.proteins.includes(k) ? "active" : ""}" data-protein="${k}">${p.emoji} ${p.name}</button>`
+  ).join("");
+  vc.innerHTML = Object.entries(VEGS).map(([k, v]) =>
+    `<button type="button" class="chip gold ${state.vegs.includes(k) ? "active" : ""}" data-veg="${k}">${v.name}</button>`
+  ).join("");
+
+  pc.querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
+    const k = btn.dataset.protein;
+    state.proteins = state.proteins.includes(k) ? state.proteins.filter(x => x !== k) : [...state.proteins, k];
+    if (!state.proteins.length) state.proteins = ["ayam"];
+    renderChips(); update();
+  }));
+  vc.querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
+    const k = btn.dataset.veg;
+    state.vegs = state.vegs.includes(k) ? state.vegs.filter(x => x !== k) : [...state.vegs, k];
+    if (!state.vegs.length) state.vegs = ["kangkung"];
+    renderChips(); update();
+  }));
+}
+
+function renderPlan(plan) {
+  const daysEl = document.getElementById("days");
+  daysEl.innerHTML = plan.days.map(day => {
+    const meals = day.meals.map(m => `
+      <div class="meal">
+        <div class="meal-top">
+          <span class="meal-label">${m.label}</span>
+          <span class="meal-cost">${money(m.cost)}</span>
+        </div>
+        <h4>${m.title}</h4>
+        <p>${m.p.name} + ${m.v.name} · bawang &amp; bumbu dasar</p>
+        <div class="meal-tags">
+          <span class="tag">${m.p.emoji} ${m.p.name}</span>
+          <span class="tag gold">${m.v.name}</span>
+        </div>
+        <button class="recipe-btn" data-protein="${m.proteinKey}" data-veg="${m.vegKey}">Lihat resep</button>
+      </div>
+    `).join("");
+    return `<article class="day">
+      <div class="day-head">
+        <div class="day-title"><span class="day-num">Hari ${day.day}</span><h3>${day.day === 1 ? "Mulai" : "Hari " + day.day}</h3></div>
+        <span class="day-note">${plan.mealsPerDay === 1 ? "1 hidangan" : "2 hidangan"}</span>
+      </div>
+      <div class="meals">${meals}</div>
+    </article>`;
+  }).join("");
+
+  daysEl.querySelectorAll(".recipe-btn").forEach(btn => {
+    btn.addEventListener("click", () => openRecipe(btn.dataset.protein, btn.dataset.veg));
+  });
+}
+
+function renderShop(shop, plan) {
+  const body = document.getElementById("shopBody");
+  body.innerHTML = shop.map(r => `
+    <tr>
+      <td><span class="cat ${r.cat === "Bumbu" ? "gold" : ""}">${r.cat}</span></td>
+      <td>${r.name}</td>
+      <td>${r.qty}</td>
+      <td class="num">${money(r.cost)}</td>
+    </tr>
+  `).join("");
+  const total = shop.reduce((s, r) => s + r.cost, 0);
+  document.getElementById("shopTotal").textContent = money(total);
+  const sisa = state.budget - total;
+  document.getElementById("kpiTotal").textContent = money(total);
+  document.getElementById("kpiSisa").textContent = money(sisa);
+  document.getElementById("kpiAvg").textContent = money(total / plan.totalMeals);
+  document.getElementById("kpiMeals").textContent = plan.totalMeals;
+  document.getElementById("shopNote").textContent = sisa >= 0
+    ? `Sisa anggaran: ${money(sisa)}. Harga perkiraan; sesuai stok dapur dan harga pasar saat berbelanja.`
+    : `Perkiraan melebihi anggaran sebesar ${money(-sisa)}. Tambah pilihan murah atau naikkan budget.`;
+}
+
+function renderRecipes() {
+  const list = document.getElementById("recipeList");
+  list.innerHTML = Object.entries(PROTEINS).map(([key, p]) => `
+    <details class="recipe">
+      <summary>
+        <div class="recipe-title">
+          <span class="recipe-badge">${p.emoji} ${p.name}</span>
+          <h3>${p.dishes[0]} — resep dasar</h3>
+        </div>
+        <div class="recipe-meta">1–2 porsi <span class="chevron">+</span></div>
+      </summary>
+      <div class="recipe-body">
+        <div class="recipe-grid">
+          <div>
+            <h4>Bahan dasar</h4>
+            <ul>
+              <li>${p.name}: ${p.eggs ? p.eggs + " butir" : grams(p.grams)}</li>
+              <li>Sayur pilihan: 100–150 g</li>
+              <li>2 si bawang merah, 1 si bawang putih</li>
+              <li>Kecap/minyak/garam/gula/merica secukupnya</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Langkah</h4>
+            <ol>${p.steps.map(s => `<li>${s}</li>`).join("")}</ol>
+          </div>
+        </div>
+        <div class="recipe-tip"><strong>Tips:</strong> sayur dapat dipisah atau dimasukkan bersama. Untuk porsi lebih besar, kurangi bumbu sedikit dan tambah sayur.</div>
+      </div>
+    </details>
+  `).join("");
+}
+
+function openRecipe(proteinKey, vegKey) {
+  const p = PROTEINS[proteinKey];
+  const v = VEGS[vegKey];
+  const title = p.dishes[0] + " + " + v.name;
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalSub").textContent = `Resep dasar ${p.name} dengan ${v.name}. Bisa disesuaikan dengan bumbu dan porsi.`;
+  document.getElementById("modalBody").innerHTML = `
+    <div class="recipe-grid">
+      <div>
+        <h4>Bahan (±2 porsi)</h4>
+        <ul>
+          <li>${p.name}: ${p.eggs ? p.eggs + " butir" : grams(p.grams)}</li>
+          <li>${v.name}: ${v.units ? v.units + " siung" : grams(v.grams)}</li>
+          <li>2 si bawang merah, 1 si bawang putih</li>
+          <li>Kecap/minyak/garam/gula/merica secukupnya</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Langkah</h4>
+        <ol>${p.steps.map((s, i) => `<li>${s}</li>`).join("")}</ol>
+      </div>
+    </div>
+    <div class="recipe-tip"><strong>Catatan:</strong> ini resep dasar, bukan kwitansi harga. Sesuaikan bumbu dan sayur dengan selera serta stok dapur.</div>
+  `;
+  document.getElementById("modalBackdrop").classList.add("open");
+}
+
+function update() {
+  const budgetInput = document.getElementById("budget");
+  const daysInput = document.getElementById("days");
+  state.budget = Number(budgetInput.value);
+  state.days = Number(daysInput.value);
+  const plan = buildPlan();
+  document.getElementById("budgetOut").textContent = money(state.budget);
+  document.getElementById("kpiBudget").textContent = money(state.budget);
+  document.getElementById("daysOut").textContent = String(state.days);
+  document.getElementById("heroDays").textContent = state.days + " hari";
+  document.getElementById("heroDaysMeta").textContent = state.days + " hari";
+  document.getElementById("heroTitleDays").textContent = String(state.days);
+  document.getElementById("kpiDays").textContent = String(state.days);
+  document.getElementById("kpiMealsSub").textContent = state.days + " hari";
+  document.getElementById("scheduleTitle").textContent = String(state.days);
+  document.getElementById("shopDays").textContent = String(state.days);
+  document.getElementById("heroMeals").textContent = state.days + " hari · " + (plan.mealsPerDay === 1 ? "1 makan/hari" : "2 makan/hari");
+
+  const auto = document.getElementById("autoMeal");
+  if (plan.mealsPerDay === 1) {
+    auto.innerHTML = `<strong>1 makan/hari</strong><span>Budget ${money(state.budget)} untuk ${state.days} hari lebih realistis dengan 1 hidangan per hari.</span>`;
+  } else {
+    auto.innerHTML = `<strong>2 makan/hari</strong><span>Budget ${money(state.budget)} untuk ${state.days} hari sudah cukup untuk 2 hidangan per hari dengan pilihan terjangkau.</span>`;
+  }
+
+  const warning = document.getElementById("warning");
+  if (!plan.ok) {
+    warning.classList.add("show");
+    warning.textContent = `Pilihan bahan terlalu mahal untuk ${money(state.budget)}. Estimasi minimum ${money(plan.minPossible)} untuk ${plan.totalMeals} hidangan. Tambah protein/sayur murah atau naikkan budget.`;
+    document.getElementById("days").innerHTML = "";
+    document.getElementById("shopBody").innerHTML = "";
+    document.getElementById("shopTotal").textContent = money(plan.minPossible);
+    document.getElementById("kpiTotal").textContent = money(plan.minPossible);
+    document.getElementById("kpiSisa").textContent = money(state.budget - plan.minPossible);
+    document.getElementById("kpiMeals").textContent = plan.totalMeals;
+    document.getElementById("kpiAvg").textContent = money(plan.cheapest.cost);
+    return;
+  }
+
+  warning.classList.remove("show");
+  renderPlan(plan);
+  const shop = aggregateShopping(plan);
+  renderShop(shop, plan);
+}
+
+document.getElementById("budget").addEventListener("input", e => {
+  state.budget = Number(e.target.value);
+  update();
+});
+document.getElementById("days").addEventListener("input", e => {
+  state.days = Number(e.target.value);
+  update();
+});
+document.getElementById("regenerate").addEventListener("click", () => {
+  state.seed = Math.floor(Math.random() * 100000);
+  update();
+});
+document.getElementById("printBtn").addEventListener("click", () => window.print());
+document.getElementById("modalClose").addEventListener("click", () => document.getElementById("modalBackdrop").classList.remove("open"));
+document.getElementById("modalBackdrop").addEventListener("click", e => {
+  if (e.target.id === "modalBackdrop") document.getElementById("modalBackdrop").classList.remove("open");
+});
+
+renderChips();
+renderRecipes();
+update();
+</script>
+</body>
+</html>
